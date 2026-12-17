@@ -1,90 +1,814 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Itim&display=swap');
+/* ==========================================================================
+   Cuenta regresiva decembrina · Hoja de estilos
+   HTML + CSS + JavaScript nativos, sin frameworks.
+   ========================================================================== */
 
-/* Estilos base */
-body {
-    font-family: 'Roboto', sans-serif;
-    display: block; /* Cambia de flex a block para permitir el desplazamiento */
-    height: auto; /* Asegura que la altura se ajuste automáticamente */
-    margin: 0;
-    overflow: auto; /* Asegura que el desplazamiento esté habilitado */
-    padding: 0;
+:root {
+    color-scheme: dark;
+
+    --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-body: "Outfit", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --ink: #f8fafc;
+    --ink-soft: #d5deec;
+    --ink-muted: #a9b8ce;
+    --gold: #f6ce7b;
+    --gold-soft: #f9e0ad;
+    --night: #050a18;
+
+    --gutter: clamp(1.125rem, 4vw, 2.75rem);
+    --page-max: 73.75rem;
+    --radius-card: 1.6rem;
+    --radius-tile: 1rem;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
-    background-color: #f8f9fa;
 }
 
-/* Uso de H1 */
-h1 {
-    font-family: 'Itim', cursive;
+html {
+    background-color: var(--night);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
-.container {
+body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: var(--night);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+button {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+::selection {
+    background: rgba(246, 206, 123, 0.35);
+    color: #ffffff;
+}
+
+:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: fixed;
+    top: -5rem;
+    left: 1rem;
+    z-index: 50;
+    padding: 0.7rem 1.1rem;
+    border-radius: 0.7rem;
+    background: #ffffff;
+    color: #0a1630;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Fondo ambiente
+   -------------------------------------------------------------------------- */
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(60rem 40rem at 12% 4%, rgba(54, 116, 196, 0.36), transparent 62%),
+        radial-gradient(52rem 38rem at 92% 12%, rgba(178, 60, 82, 0.26), transparent 62%),
+        radial-gradient(56rem 42rem at 50% 112%, rgba(24, 124, 100, 0.3), transparent 66%),
+        linear-gradient(155deg, #050a18 0%, #0a1730 48%, #171022 100%);
+}
+
+.backdrop__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    filter: saturate(1.05);
+    transition: opacity 1.4s ease;
+}
+
+.backdrop.is-video-playing .backdrop__video {
+    opacity: 0.8;
+}
+
+.backdrop__overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(4, 9, 22, 0.66) 0%, rgba(4, 9, 22, 0.3) 34%, rgba(4, 9, 22, 0.64) 70%, rgba(3, 7, 18, 0.92) 100%),
+        radial-gradient(125% 85% at 50% 28%, transparent 38%, rgba(3, 7, 18, 0.58) 100%);
+}
+
+.backdrop__glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(10px);
+    opacity: 0.75;
+}
+
+.backdrop__glow--one {
+    top: -14rem;
+    left: -10rem;
+    width: 38rem;
+    height: 38rem;
+    background: radial-gradient(circle, rgba(84, 151, 255, 0.36) 0%, transparent 68%);
+}
+
+.backdrop__glow--two {
+    top: 22%;
+    right: -14rem;
+    width: 36rem;
+    height: 36rem;
+    background: radial-gradient(circle, rgba(244, 120, 126, 0.27) 0%, transparent 68%);
+}
+
+/* Nieve decorativa: tres capas de puntos que caen a distinta velocidad */
+.snow {
+    position: absolute;
+    inset: 0;
+    opacity: 0.55;
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.62) 0 1px, transparent 1.6px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.42) 0 2px, transparent 2.7px);
+    background-size: 240px 240px, 340px 340px, 460px 460px;
+    background-repeat: repeat;
+    animation: snowfall 28s linear infinite;
+    will-change: background-position;
+}
+
+@keyframes snowfall {
+    to {
+        background-position: 0 240px, 0 340px, 0 460px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Estructura de la página
+   -------------------------------------------------------------------------- */
+
+.page {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: calc(var(--page-max) + var(--gutter) * 2);
+    min-height: 100vh;
+    min-height: 100svh;
+    margin-inline: auto;
+    padding: clamp(1rem, 2.4vw, 1.9rem) var(--gutter) clamp(1rem, 2vw, 1.6rem);
+}
+
+main {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
+}
+
+main:focus {
+    outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   Cabecera
+   -------------------------------------------------------------------------- */
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    line-height: 1.1;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+
+.brand__mark {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    color: #1a2748;
+    background: linear-gradient(145deg, #ffe9b3, #edb955);
+    box-shadow: 0 0 26px rgba(246, 206, 123, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.brand__mark svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.sound-control {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.sound-hint {
+    max-width: 16rem;
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+    line-height: 1.3;
+    text-align: right;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+}
+
+.sound-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(8, 16, 34, 0.56);
+    color: var(--ink);
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.sound-toggle:hover {
+    background: rgba(20, 34, 64, 0.82);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.sound-toggle:active {
+    transform: scale(0.97);
+}
+
+.sound-toggle[aria-pressed="true"] {
+    border-color: rgba(246, 206, 123, 0.55);
+    background: rgba(246, 206, 123, 0.13);
+    box-shadow: 0 0 28px -12px rgba(246, 206, 123, 0.8);
+}
+
+.sound-toggle[data-state="error"] {
+    border-color: rgba(255, 160, 160, 0.6);
+}
+
+.sound-toggle__icon {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--gold);
+}
+
+.sound-toggle__waves {
+    display: none;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-toggle__waves {
+    display: block;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-toggle__mute {
+    display: none;
+}
+
+.sound-toggle__label {
+    min-width: 8em;
+    text-align: left;
+}
+
+.sound-toggle__bars {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    width: 0.7rem;
+    height: 0.9rem;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-toggle__bars {
+    display: inline-flex;
+}
+
+.sound-toggle__bars i {
+    width: 2px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--gold);
+    transform-origin: bottom;
+    animation: equalize 0.9s ease-in-out infinite;
+}
+
+.sound-toggle__bars i:nth-child(1) {
+    animation-delay: -0.2s;
+}
+
+.sound-toggle__bars i:nth-child(2) {
+    animation-delay: -0.55s;
+}
+
+.sound-toggle__bars i:nth-child(3) {
+    animation-delay: -0.35s;
+}
+
+@keyframes equalize {
+    0%,
+    100% {
+        transform: scaleY(0.35);
+    }
+
+    50% {
+        transform: scaleY(1);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Portada
+   -------------------------------------------------------------------------- */
+
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(2rem, 5.2vh, 4rem) 0 clamp(1.6rem, 3.6vh, 2.6rem);
+    text-align: center;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: clamp(0.9rem, 1.8vh, 1.2rem);
+    padding: 0.42rem 0.9rem;
+    border: 1px solid rgba(246, 206, 123, 0.28);
+    border-radius: 999px;
+    background: rgba(246, 206, 123, 0.1);
+    color: var(--gold-soft);
+    font-size: clamp(0.68rem, 1.5vw, 0.78rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.eyebrow svg {
+    flex-shrink: 0;
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--gold);
+}
+
+.hero h1 {
+    max-width: 14ch;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, min(8.8vw, 9vh), 5rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    text-wrap: balance;
+    text-shadow: 0 12px 45px rgba(0, 0, 0, 0.4);
+}
+
+.hero h1 span {
+    display: block;
+    padding-right: 0.08em;
+    padding-bottom: 0.08em;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.04;
+    background: linear-gradient(100deg, #ffe8b2 0%, #f6c96f 36%, #ffb3b3 78%, #f9d7ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero__lead {
+    max-width: 38rem;
+    margin-top: clamp(0.9rem, 2vh, 1.25rem);
+    color: var(--ink-soft);
+    font-size: clamp(0.96rem, 1.6vw, 1.08rem);
+    line-height: 1.65;
+    text-wrap: balance;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas y cuentas regresivas
+   -------------------------------------------------------------------------- */
+
+.countdowns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.95rem, 1.8vw, 1.4rem);
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+}
+
+.countdown-card {
+    --accent: #9bd8ff;
+    --accent-rgb: 155, 216, 255;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    min-width: 0;
+    padding: clamp(1.1rem, 2.3vw, 1.65rem);
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid rgba(var(--accent-rgb), 0.26);
+    border-radius: var(--radius-card);
+    background:
+        linear-gradient(155deg, rgba(26, 42, 78, 0.74) 0%, rgba(8, 17, 36, 0.7) 55%, rgba(var(--accent-rgb), 0.13) 100%);
+    box-shadow:
+        0 24px 60px -28px rgba(0, 0, 0, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+    container-type: inline-size;
+    transition: transform 0.45s var(--ease-out), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.countdown-card[data-theme="noel"] {
+    --accent: #ffb09c;
+    --accent-rgb: 255, 176, 156;
+}
+
+.countdown-card[data-theme="newyear"] {
+    --accent: #8fe3c0;
+    --accent-rgb: 143, 227, 192;
+}
+
+.countdown-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.95), transparent);
+    opacity: 0.85;
+}
+
+.countdown-card::after {
+    content: "";
+    position: absolute;
+    top: -5rem;
+    right: -4.5rem;
+    z-index: -1;
+    width: 11rem;
+    height: 11rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.3), transparent 68%);
+    filter: blur(8px);
+    pointer-events: none;
+}
+
+.countdown-card.is-next {
+    border-color: rgba(var(--accent-rgb), 0.52);
+    box-shadow:
+        0 28px 70px -30px rgba(0, 0, 0, 0.82),
+        0 0 46px -18px rgba(var(--accent-rgb), 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.countdown-card.is-today {
+    border-color: rgba(var(--accent-rgb), 0.72);
+    background:
+        linear-gradient(155deg, rgba(34, 54, 96, 0.8) 0%, rgba(10, 20, 42, 0.74) 52%, rgba(var(--accent-rgb), 0.22) 100%);
+    box-shadow:
+        0 28px 70px -28px rgba(0, 0, 0, 0.82),
+        0 0 55px -16px rgba(var(--accent-rgb), 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.card__header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+}
+
+.card__icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid rgba(var(--accent-rgb), 0.3);
+    border-radius: 1rem;
+    background: rgba(var(--accent-rgb), 0.14);
+    color: var(--accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.card__icon svg {
+    width: 1.55rem;
+    height: 1.55rem;
+}
+
+.card__heading {
+    min-width: 0;
+}
+
+.card__title {
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: clamp(1.28rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.card__date {
+    margin-top: 0.22rem;
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.015em;
+    line-height: 1.35;
+}
+
+.countdown__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.35rem, 1vw, 0.6rem);
+}
+
+.countdown__unit {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 100vh; /* Para centrar verticalmente */
+    gap: 0.42rem;
+    min-width: 0;
+    padding: clamp(0.72rem, 1.3vw, 0.95rem) 0.1rem clamp(0.52rem, 1vw, 0.65rem);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: var(--radius-tile);
+    background: linear-gradient(180deg, rgba(3, 8, 20, 0.5), rgba(3, 8, 20, 0.28));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
-/* Fondo de video */
-.background-video {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: -1;
-    opacity: 0.8;
+.countdown__value {
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: clamp(1.65rem, 2.5vw, 2.75rem);
+    font-size: clamp(1.65rem, 10.4cqw, 3rem);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
 }
 
-/* Contenedor de cuenta regresiva */
-.countdown-container {
-    padding: 20px;
-    border-radius: 15px;
-    background-color: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    margin: 10px auto;
+.countdown__label {
+    color: var(--ink-muted);
+    font-size: clamp(0.61rem, 2.3cqw, 0.73rem);
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
-/* Para contar los días */
-.countdown-item-title {
-    font-size: 1.5rem;
-    font-weight: bold;
-    margin-bottom: 10px;
-    color: #333;
-    font-family: 'Itim', cursive;
+.card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    min-height: 1.4rem;
 }
 
-/* Para contar las horas, minutos y segundos */
-.countdown-item-text {
-    font-size: 2rem;
-    margin: 10px 0;
+.card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    line-height: 1.35;
 }
 
-/* Media Queries para ajustarse a pantallas pequeñas */
-@media (max-width: 768px) {
-    .countdown-item-title {
-        font-size: 2rem;
+.card__dot {
+    flex-shrink: 0;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14);
+}
+
+.countdown-card.is-today .card__status {
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.countdown-card.is-today .card__dot {
+    animation: pulse-dot 1.8s ease-out infinite;
+}
+
+@keyframes pulse-dot {
+    0% {
+        box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.55);
     }
-    .countdown-item-text {
-        font-size: 1.5rem;
-    }
-    .countdown-container {
-        padding: 15px;
-        margin: 15px auto;
+
+    70%,
+    100% {
+        box-shadow: 0 0 0 0.55rem rgba(var(--accent-rgb), 0);
     }
 }
 
-@media (max-width: 480px) {
-    .countdown-item-title {
-        font-size: 1.5rem;
+.card__badge {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 0.32rem 0.6rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffe6ae, #f6c86c);
+    color: #1b1608;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px -8px rgba(246, 200, 108, 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   Pie de página y avisos
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding-top: clamp(1.6rem, 4vh, 2.8rem);
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    text-align: center;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
+}
+
+.site-footer p {
+    max-width: 44rem;
+}
+
+.site-footer__credit {
+    opacity: 0.72;
+}
+
+.noscript {
+    margin: 1.25rem auto 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(255, 176, 156, 0.4);
+    border-radius: 0.85rem;
+    background: rgba(70, 20, 28, 0.75);
+    color: #ffe6df;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Adaptaciones responsivas
+   -------------------------------------------------------------------------- */
+
+/* En pantallas táctiles y con puntero fino, elevación suave solo si hay hover */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .countdown-card:hover {
+        transform: translateY(-5px);
     }
-    .countdown-item-text {
-        font-size: 1.2rem;
+}
+
+/* Móviles: se libera espacio en la cabecera */
+@media (max-width: 30rem) {
+    .brand__text {
+        display: none;
     }
-    .countdown-container {
-        padding: 10px;
-        margin: 10px auto;
-        width: 100%;
+
+    .sound-toggle {
+        gap: 0.45rem;
+        padding-inline: 0.78rem;
+        font-size: 0.82rem;
+    }
+
+    .eyebrow {
+        letter-spacing: 0.1em;
+    }
+}
+
+/* Escritorio: tres tarjetas en una sola fila */
+@media (min-width: 70rem) {
+    .countdowns {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: none;
+    }
+}
+
+/* Pantallas bajas de escritorio: menos aire vertical */
+@media (min-width: 70rem) and (max-height: 48rem) {
+    .hero {
+        padding-top: 1.4rem;
+        padding-bottom: 1.3rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Movimiento reducido
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .backdrop__video {
+        display: none;
+    }
+
+    .snow {
+        animation: none;
+        opacity: 0.35;
+    }
+
+    .sound-toggle__bars {
+        display: none !important;
+    }
+
+    .countdown-card.is-today .card__dot {
+        animation: none;
     }
 }
