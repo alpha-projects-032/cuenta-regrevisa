@@ -343,19 +343,23 @@
             delete toggle.dataset.state;
         }
 
+        /* Se escuchan varios tipos de interacción porque cada navegador puede
+           conceder la activación del usuario en un evento distinto. Los
+           listeners se retiran cuando el audio ya está sonando de verdad. */
+        const RETRY_EVENTS = ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'];
+
         function removeAutoplayRetry() {
             if (!retryBound) return;
             retryBound = false;
-            document.removeEventListener('pointerdown', retryOnInteraction);
-            document.removeEventListener('touchstart', retryOnInteraction);
-            document.removeEventListener('keydown', retryOnInteraction);
+            RETRY_EVENTS.forEach((type) => {
+                document.removeEventListener(type, retryOnInteraction, true);
+            });
         }
 
         function retryOnInteraction(event) {
             /* El botón de sonido gestiona su propio clic. */
             if (event.target instanceof Node && toggle.contains(event.target)) return;
 
-            removeAutoplayRetry();
             if (audio.paused) {
                 startAudio();
             }
@@ -364,9 +368,9 @@
         function addAutoplayRetry() {
             if (retryBound) return;
             retryBound = true;
-            document.addEventListener('pointerdown', retryOnInteraction, { passive: true });
-            document.addEventListener('touchstart', retryOnInteraction, { passive: true });
-            document.addEventListener('keydown', retryOnInteraction);
+            RETRY_EVENTS.forEach((type) => {
+                document.addEventListener(type, retryOnInteraction, { capture: true, passive: true });
+            });
         }
 
         function showAudioError() {
@@ -443,10 +447,19 @@
             }
         });
 
-        setUI(false);
-
-        /* Intento de reproducción automática al cargar el sitio. */
-        startAudio();
+        /* Puede que el atributo autoplay ya haya iniciado la reproducción antes
+           de que este script se ejecute; en ese caso el botón debe reflejarlo. */
+        if (!audio.paused) {
+            hasPlayed = true;
+            clearErrorState();
+            hideHint();
+            removeAutoplayRetry();
+            setUI(true);
+        } else {
+            setUI(false);
+            /* Intento de reproducción automática al cargar el sitio. */
+            startAudio();
+        }
     }
 
     /* ----------------------------------------------------------------------

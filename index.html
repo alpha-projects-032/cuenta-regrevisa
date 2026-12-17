@@ -32,9 +32,11 @@
         <div class="snow"></div>
     </div>
 
-    <!-- Música de fondo: intenta reproducirse al cargar; si el navegador lo impide,
-         se activa con la primera interacción o con el botón de sonido -->
-    <audio id="background-audio" loop preload="auto">
+    <!-- Música de fondo: se pide reproducción automática al cargar (atributo
+         autoplay + intento por JS). Si el navegador bloquea el autoplay con
+         sonido, arranca con la primera interacción en cualquier parte de la
+         página o con el botón de sonido. -->
+    <audio id="background-audio" loop autoplay preload="auto">
         <source src="assets/christmas-party-time.mp3" type="audio/mpeg">
         <source src="assets/christmas-party-time.ogg" type="audio/ogg">
         Tu navegador no admite audio HTML5.
@@ -61,7 +63,7 @@
                     <span class="sound-toggle__label" data-sound-label>Activar música</span>
                     <span class="sound-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
                 </button>
-                <p class="sound-hint" id="sound-hint" hidden>Haz clic o toca para activar la música</p>
+                <p class="sound-hint" id="sound-hint" hidden>El navegador bloqueó el audio automático. Haz clic o toca en cualquier parte para escuchar la música.</p>
             </div>
         </header>
 
@@ -216,7 +218,7 @@
 
         <footer class="site-footer">
             <p>Los contadores usan la hora de El Salvador (UTC-6) y se renuevan automáticamente cada año.</p>
-            <p class="site-footer__credit">Hecho con HTML, CSS y JavaScript.</p>
+            <p class="site-footer__credit">Hecho por AlphaProjects.</p>
         </footer>
     </div>
 

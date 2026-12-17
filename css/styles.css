@@ -233,6 +233,7 @@ main:focus {
 
 .brand {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 0.65rem;
     min-width: 0;
